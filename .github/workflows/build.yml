@@ -9,7 +9,18 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Restore signing key
+        env:
+          KEY: ${{ secrets.SIGNING_KEYSTORE }}
+        run: |
+          if [ -n "$KEY" ]; then
+            printf %s "$KEY" | tr -d '[:space:]' | base64 -d > release.p12
+          else
+            echo "::warning::SIGNING_KEYSTORE is not set, using a temporary key"
+          fi
       - run: gradle assembleRelease
+      - name: Show APK signature
+        run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/release/*.apk
       - run: ls -l app/build/outputs/apk/release/
       - uses: actions/upload-artifact@v4
         with:
