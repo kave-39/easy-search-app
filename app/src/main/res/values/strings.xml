@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">جستجوی سبک</string>
-    <string name="hint">نام برنامه…</string>
-    <string name="widget_text">🔍 جستجوی برنامه</string>
+    <string name="hint">جستجوی برنامه‌ها</string>
+    <string name="widget_text">جستجوی برنامه‌ها</string>
 </resources>

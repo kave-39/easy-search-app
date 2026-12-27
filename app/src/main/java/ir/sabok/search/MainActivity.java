@@ -3,6 +3,7 @@ package ir.sabok.search;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -17,7 +18,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ListView;
+import android.widget.GridView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class MainActivity extends Activity {
         String label, name, key;
         ResolveInfo info;
         Drawable icon;
-        int score;
+        int score, uses;
     }
 
     private final List<App> all = new ArrayList<>();
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         setContentView(R.layout.main);
         input = findViewById(R.id.input);
-        ListView list = findViewById(R.id.list);
+        GridView list = findViewById(R.id.list);
         adapter = new Adapter();
         list.setAdapter(adapter);
 
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
                     a.label = r.loadLabel(pm).toString();
                     a.name = Matcher.normalize(a.label);
                     a.key = Matcher.key(a.name);
+                    a.uses = usage().getInt(id(a), 0);
                     apps.add(a);
                 }
                 Collections.sort(apps, new Comparator<App>() {
@@ -124,9 +126,9 @@ public class MainActivity extends Activity {
             a.score = Matcher.score(a.name, a.key, q, qKey);
             if (a.score < Matcher.NONE) shown.add(a);
         }
-        // Stable sort: names stay alphabetical inside each score.
+        // Best match first, then most used; the stable sort keeps names alphabetical.
         Collections.sort(shown, new Comparator<App>() {
-            public int compare(App x, App y) { return x.score - y.score; }
+            public int compare(App x, App y) { return x.score != y.score ? x.score - y.score : y.uses - x.uses; }
         });
         adapter.notifyDataSetChanged();
     }
@@ -138,10 +140,20 @@ public class MainActivity extends Activity {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
             startActivity(i);
+            usage().edit().putInt(id(a), a.uses + 1).apply();
             finish();
         } catch (RuntimeException e) {
             load();
         }
+    }
+
+    /** Launch counts, kept only on this phone. */
+    private SharedPreferences usage() {
+        return getSharedPreferences("usage", MODE_PRIVATE);
+    }
+
+    private static String id(App a) {
+        return a.info.activityInfo.packageName + "/" + a.info.activityInfo.name;
     }
 
     private final class Adapter extends BaseAdapter {
@@ -154,10 +166,10 @@ public class MainActivity extends Activity {
             TextView t = (TextView) v;
             App a = shown.get(i);
             if (a.icon == null) a.icon = a.info.loadIcon(getPackageManager());
-            int size = (int) (40 * getResources().getDisplayMetrics().density);
+            int size = (int) (52 * getResources().getDisplayMetrics().density);
             a.icon.setBounds(0, 0, size, size);
             t.setText(a.label);
-            t.setCompoundDrawablesRelative(a.icon, null, null, null);
+            t.setCompoundDrawables(null, a.icon, null, null);
             return t;
         }
     }
