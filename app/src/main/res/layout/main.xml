@@ -2,9 +2,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
+    android:focusableInTouchMode="true"
     android:layoutDirection="rtl"
     android:orientation="vertical">
     <LinearLayout
+        android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
@@ -14,6 +16,22 @@
             android:layout_weight="1" android:gravity="center" android:text="الفبا" android:textSize="15sp" />
         <TextView android:id="@+id/byColor" android:layout_width="0dp" android:layout_height="44dp"
             android:layout_weight="1" android:gravity="center" android:text="رنگ" android:textSize="15sp" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/a1" android:layout_width="0dp" android:layout_height="44dp"
+            android:layout_weight="1" android:gravity="center" android:singleLine="true"
+            android:textColor="#FF8A00" android:textSize="15sp" />
+        <TextView android:id="@+id/a2" android:layout_width="0dp" android:layout_height="44dp"
+            android:layout_weight="1" android:gravity="center" android:singleLine="true"
+            android:textColor="#FF8A00" android:textSize="15sp" />
+        <TextView android:id="@+id/a3" android:layout_width="0dp" android:layout_height="44dp"
+            android:layout_weight="1" android:gravity="center" android:singleLine="true"
+            android:textColor="#FF8A00" android:textSize="15sp" />
     </LinearLayout>
     <GridView
         android:id="@+id/list"
