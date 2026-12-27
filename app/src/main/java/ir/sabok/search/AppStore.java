@@ -131,8 +131,10 @@ final class AppStore {
                 } catch (PackageManager.NameNotFoundException e) {
                     return;
                 }
-                try (FileOutputStream out = new FileOutputStream(file)) {
+                File part = new File(file.getPath() + ".part");
+                try (FileOutputStream out = new FileOutputStream(part)) {
                     b.compress(Bitmap.CompressFormat.PNG, 100, out);
+                    part.renameTo(file);
                 } catch (IOException ignored) {
                 }
             }
@@ -143,7 +145,17 @@ final class AppStore {
         if (a.color < 0) a.color = IconColor.of(d.getConstantState().newDrawable());
     }
 
-    static Drawable icon(App a) {
-        return icons.get(a.id + a.updated);
+    /** Memory, else the saved file. A small PNG decodes fast enough to do while drawing. */
+    static Drawable icon(Context c, App a, int size) {
+        String memory = a.id + a.updated;
+        Drawable d = icons.get(memory);
+        if (d == null) {
+            Bitmap b = BitmapFactory.decodeFile(iconFile(c, a).getPath());
+            if (b == null) return null;
+            d = new BitmapDrawable(c.getResources(), b);
+            d.setBounds(0, 0, size, size);
+            icons.put(memory, d);
+        }
+        return d;
     }
 }

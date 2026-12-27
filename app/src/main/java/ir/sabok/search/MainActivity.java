@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (selecting || openFolder != null || input.length() > 0) reset();
-        else super.onBackPressed();
+        else moveTaskToBack(true);
     }
 
     private void reset() {
@@ -308,7 +308,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(i);
             usage().edit().putInt(a.id, usage().getInt(a.id, 0) + 1).apply();
-            finish();
+            moveTaskToBack(true);
         } catch (RuntimeException ignored) {
         }
     }
@@ -418,8 +418,9 @@ public class MainActivity extends Activity {
         Set<String> set = members(folder);
         int pad = iconSize / 10, cell = (iconSize - pad * 3) / 2, n = 0;
         for (App a : AppStore.apps) {
-            Drawable d = AppStore.icon(a);
-            if (n == 4 || d == null || !set.contains(a.id)) continue;
+            if (n == 4 || !set.contains(a.id)) continue;
+            Drawable d = AppStore.icon(this, a, iconSize);
+            if (d == null) continue;
             Drawable copy = d.getConstantState().newDrawable();
             int x = pad + (n % 2) * (cell + pad), y = pad + (n / 2) * (cell + pad);
             copy.setBounds(x, y, x + cell, y + cell);
@@ -448,7 +449,7 @@ public class MainActivity extends Activity {
             } else {
                 App a = (App) item;
                 t.setText(a.label);
-                icon = AppStore.icon(a);
+                icon = AppStore.icon(MainActivity.this, a, iconSize);
                 if (icon == null) {
                     icon = new android.graphics.drawable.ColorDrawable(0);
                     icon.setBounds(0, 0, iconSize, iconSize);
